@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sqlite_ej2/personasProvider.dart';
+import 'theme_provider.dart';
 import 'pantalla_formulario.dart';
 import 'pantalla_visor.dart';
 import 'pantalla_configuracion.dart';
@@ -12,8 +13,11 @@ void main() async {
   await personasProvider.initDb();
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => personasProvider,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => personasProvider),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+      ],
       child: const MyApp(),
     ),
   );
@@ -31,6 +35,8 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     final screens = const [
       Formulario(),
       Visor(),
@@ -39,6 +45,17 @@ class _MyAppState extends State<MyApp> {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      themeMode: themeProvider.themeMode,
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark(),
+      builder: (context, child) {
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaleFactor: themeProvider.textScale,
+          ),
+          child: child!,
+        );
+      },
       home: Scaffold(
         body: screens[_selectedIndex],
         bottomNavigationBar: BottomNavigationBar(
